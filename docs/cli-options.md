@@ -256,6 +256,24 @@ Maximum time in seconds to wait for each HTTP request to complete, including con
 <br/>_Constraints: > 0_
 <br/>_Default: `21600`_
 
+#### `--max-retries` `<int>`
+
+Maximum number of times to retry a request rejected with HTTP 429 (Too Many Requests). 0 (default) disables retries. Requests that succeed after a retry contribute normal latency/TTFT/throughput statistics (timed from the final, successful attempt); only requests that exhaust all retries are recorded as errors. When enabled, a 'Retry Count' metric is shown in the results.
+<br/>_Constraints: ≥ 0_
+<br/>_Default: `0`_
+
+#### `--retry-delay` `<float>`
+
+Base delay in seconds before retrying a request rejected with HTTP 429. Uses exponential backoff capped at --retry-max-delay and honors the server's Retry-After header. Only used when --max-retries is positive.
+<br/>_Constraints: ≥ 0.0_
+<br/>_Default: `1.0`_
+
+#### `--retry-max-delay` `<float>`
+
+Maximum delay in seconds between HTTP 429 retries (caps the exponential backoff from --retry-delay). Only used when --max-retries is positive.
+<br/>_Constraints: ≥ 0.0_
+<br/>_Default: `60.0`_
+
 #### `--wait-for-model-timeout` `<float>`
 
 Seconds to wait for endpoint readiness before benchmarking (0 = skip). Sends a real inference request to verify the model is loaded and can generate output.
@@ -1600,6 +1618,24 @@ Strategy for selecting URLs when multiple `--url` values are provided. 'round_ro
 Maximum time in seconds to wait for each HTTP request to complete, including connection establishment, request transmission, and response receipt. Applies to both streaming and non-streaming requests. Requests exceeding this timeout are cancelled and recorded as failures.
 <br/>_Constraints: > 0_
 <br/>_Default: `21600`_
+
+#### `--max-retries` `<int>`
+
+Maximum number of times to retry a request rejected with HTTP 429 (Too Many Requests). 0 (default) disables retries. Requests that succeed after a retry contribute normal latency/TTFT/throughput statistics (timed from the final, successful attempt); only requests that exhaust all retries are recorded as errors. When enabled, a 'Retry Count' metric is shown in the results.
+<br/>_Constraints: ≥ 0_
+<br/>_Default: `0`_
+
+#### `--retry-delay` `<float>`
+
+Base delay in seconds before retrying a request rejected with HTTP 429. Uses exponential backoff capped at --retry-max-delay and honors the server's Retry-After header. Only used when --max-retries is positive.
+<br/>_Constraints: ≥ 0.0_
+<br/>_Default: `1.0`_
+
+#### `--retry-max-delay` `<float>`
+
+Maximum delay in seconds between HTTP 429 retries (caps the exponential backoff from --retry-delay). Only used when --max-retries is positive.
+<br/>_Constraints: ≥ 0.0_
+<br/>_Default: `60.0`_
 
 #### `--wait-for-model-timeout` `<float>`
 

@@ -226,6 +226,49 @@ class CLIConfig(BaseConfig):
         ),
     ] = EndpointDefaults.TIMEOUT
 
+    max_retries: Annotated[
+        int,
+        Field(
+            ge=0,
+            description="Maximum number of times to retry a request rejected with HTTP 429 "
+            "(Too Many Requests). 0 (default) disables retries. Requests that succeed after a "
+            "retry contribute normal latency/TTFT/throughput statistics (timed from the final, "
+            "successful attempt); only requests that exhaust all retries are recorded as errors. "
+            "When enabled, a 'Retry Count' metric is shown in the results.",
+        ),
+        CLIParameter(
+            name=("--max-retries",),
+            group=Groups.ENDPOINT,
+        ),
+    ] = EndpointDefaults.MAX_RETRIES
+
+    retry_delay: Annotated[
+        float,
+        Field(
+            ge=0.0,
+            description="Base delay in seconds before retrying a request rejected with HTTP 429. "
+            "Uses exponential backoff capped at --retry-max-delay and honors the server's "
+            "Retry-After header. Only used when --max-retries is positive.",
+        ),
+        CLIParameter(
+            name=("--retry-delay",),
+            group=Groups.ENDPOINT,
+        ),
+    ] = EndpointDefaults.RETRY_DELAY
+
+    retry_max_delay: Annotated[
+        float,
+        Field(
+            ge=0.0,
+            description="Maximum delay in seconds between HTTP 429 retries (caps the exponential "
+            "backoff from --retry-delay). Only used when --max-retries is positive.",
+        ),
+        CLIParameter(
+            name=("--retry-max-delay",),
+            group=Groups.ENDPOINT,
+        ),
+    ] = EndpointDefaults.RETRY_MAX_DELAY
+
     wait_for_model_timeout: Annotated[
         float,
         Field(

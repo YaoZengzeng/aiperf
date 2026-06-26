@@ -26,47 +26,47 @@ A mock server for integration testing and performance benchmarking of LLM applic
 
 **Inference APIs**
 
-| Endpoint | Description |
-|----------|-------------|
-| [`/v1/chat/completions`](#chat-completions) | OpenAI chat completions (streaming supported) |
-| [`/v1/completions`](#text-completions) | OpenAI text completions (streaming supported) |
-| [`/v1/embeddings`](#embeddings) | OpenAI embeddings (768-dim) |
-| `/v1/images/generations` | OpenAI-compatible image generation |
-| `/v1/image/infer` | Image inference / retrieval-style response |
-| `/rag/api/prompt` | RAG prompt endpoint |
-| `/v1/models` | OpenAI-compatible model listing |
-| [`/v1/ranking`](#nvidia-nim-ranking) | NVIDIA NIM ranking |
-| [`/rerank`](#huggingface-tei-rerank) | HuggingFace TEI reranking |
-| [`/v2/rerank`](#cohere-rerank) | Cohere reranking |
-| [`/generate`](#generate-non-streaming) | HuggingFace TGI generation |
-| [`/generate_stream`](#generate-stream) | HuggingFace TGI streaming |
-| [`/v1/custom-multimodal`](#custom-multimodal-endpoint) | Custom multimodal format |
+| Endpoint                                               | Description                                   |
+| ------------------------------------------------------ | --------------------------------------------- |
+| [`/v1/chat/completions`](#chat-completions)            | OpenAI chat completions (streaming supported) |
+| [`/v1/completions`](#text-completions)                 | OpenAI text completions (streaming supported) |
+| [`/v1/embeddings`](#embeddings)                        | OpenAI embeddings (768-dim)                   |
+| `/v1/images/generations`                               | OpenAI-compatible image generation            |
+| `/v1/image/infer`                                      | Image inference / retrieval-style response    |
+| `/rag/api/prompt`                                      | RAG prompt endpoint                           |
+| `/v1/models`                                           | OpenAI-compatible model listing               |
+| [`/v1/ranking`](#nvidia-nim-ranking)                   | NVIDIA NIM ranking                            |
+| [`/rerank`](#huggingface-tei-rerank)                   | HuggingFace TEI reranking                     |
+| [`/v2/rerank`](#cohere-rerank)                         | Cohere reranking                              |
+| [`/generate`](#generate-non-streaming)                 | HuggingFace TGI generation                    |
+| [`/generate_stream`](#generate-stream)                 | HuggingFace TGI streaming                     |
+| [`/v1/custom-multimodal`](#custom-multimodal-endpoint) | Custom multimodal format                      |
 
 **Prometheus Metrics**
 
-| Endpoint | Description |
-|----------|-------------|
-| [`/metrics`](#prometheus-metrics) | Mock server metrics |
-| [`/vllm/metrics`](#prometheus-metrics) | vLLM-compatible |
-| [`/sglang/metrics`](#prometheus-metrics) | SGLang-compatible |
-| [`/trtllm/metrics`](#prometheus-metrics) | TensorRT-LLM-compatible |
-| [`/dynamo_frontend/metrics`](#prometheus-metrics) | Dynamo frontend |
-| [`/dynamo_component/prefill/metrics`](#prometheus-metrics) | Dynamo prefill worker |
-| [`/dynamo_component/decode/metrics`](#prometheus-metrics) | Dynamo decode worker |
+| Endpoint                                                   | Description             |
+| ---------------------------------------------------------- | ----------------------- |
+| [`/metrics`](#prometheus-metrics)                          | Mock server metrics     |
+| [`/vllm/metrics`](#prometheus-metrics)                     | vLLM-compatible         |
+| [`/sglang/metrics`](#prometheus-metrics)                   | SGLang-compatible       |
+| [`/trtllm/metrics`](#prometheus-metrics)                   | TensorRT-LLM-compatible |
+| [`/dynamo_frontend/metrics`](#prometheus-metrics)          | Dynamo frontend         |
+| [`/dynamo_component/prefill/metrics`](#prometheus-metrics) | Dynamo prefill worker   |
+| [`/dynamo_component/decode/metrics`](#prometheus-metrics)  | Dynamo decode worker    |
 
 **GPU Telemetry**
 
-| Endpoint | Description |
-|----------|-------------|
+| Endpoint                           | Description                   |
+| ---------------------------------- | ----------------------------- |
 | [`/dcgm1/metrics`](#gpu-telemetry) | DCGM GPU metrics (instance 1) |
 | [`/dcgm2/metrics`](#gpu-telemetry) | DCGM GPU metrics (instance 2) |
 
 **Health & Info**
 
-| Endpoint | Description |
-|----------|-------------|
+| Endpoint                   | Description              |
+| -------------------------- | ------------------------ |
 | [`/health`](#health--info) | Health check with config |
-| [`/`](#health--info) | Server info and version |
+| [`/`](#health--info)       | Server info and version  |
 
 ## Installation
 
@@ -104,63 +104,63 @@ Configuration via CLI arguments or environment variables (`MOCK_SERVER_` prefix)
 
 ### Server Options
 
-| Option | Short | Default | Description |
-|--------|-------|---------|-------------|
-| `--port` | `-p` | `8000` | Server port |
-| `--host` | | `127.0.0.1` | Bind address |
-| `--workers` | `-w` | `1` | Uvicorn worker count |
-| `--fast` | `-f` | `false` | Zero latency mode |
-| `--log-level` | | `INFO` | Logging level (DEBUG/INFO/WARNING/ERROR/CRITICAL) |
-| `--verbose` | `-v` | `false` | Debug logging (overrides log-level) |
-| `--access-logs` | | `false` | HTTP access logs |
-| `--models-ready-delay-seconds` | | `0.0` | Delay before `/v1/models` reports loaded models |
-| `--disable-models-endpoint` | | `false` | Return 404 from `/v1/models` to exercise fallback readiness probes |
-| `--inference-ready-delay-seconds` | | `0.0` | Delay before inference endpoints stop returning HTTP 503 |
+| Option                            | Short | Default     | Description                                                        |
+| --------------------------------- | ----- | ----------- | ------------------------------------------------------------------ |
+| `--port`                          | `-p`  | `8000`      | Server port                                                        |
+| `--host`                          |       | `127.0.0.1` | Bind address                                                       |
+| `--workers`                       | `-w`  | `1`         | Uvicorn worker count                                               |
+| `--fast`                          | `-f`  | `false`     | Zero latency mode                                                  |
+| `--log-level`                     |       | `INFO`      | Logging level (DEBUG/INFO/WARNING/ERROR/CRITICAL)                  |
+| `--verbose`                       | `-v`  | `false`     | Debug logging (overrides log-level)                                |
+| `--access-logs`                   |       | `false`     | HTTP access logs                                                   |
+| `--models-ready-delay-seconds`    |       | `0.0`       | Delay before `/v1/models` reports loaded models                    |
+| `--disable-models-endpoint`       |       | `false`     | Return 404 from `/v1/models` to exercise fallback readiness probes |
+| `--inference-ready-delay-seconds` |       | `0.0`       | Delay before inference endpoints stop returning HTTP 503           |
 
 ### Latency Options
 
-| Option | Short | Default | Description |
-|--------|-------|---------|-------------|
-| `--ttft` | `-t` | `20.0` | Time to first token (ms) |
-| `--itl` | | `5.0` | Inter-token latency (ms) |
-| `--embedding-base-latency` | | `10.0` | Embedding base latency (ms) |
-| `--embedding-per-input-latency` | | `2.0` | Per-input latency (ms) |
-| `--ranking-base-latency` | | `10.0` | Ranking base latency (ms) |
-| `--ranking-per-passage-latency` | | `1.0` | Per-passage latency (ms) |
+| Option                          | Short | Default | Description                 |
+| ------------------------------- | ----- | ------- | --------------------------- |
+| `--ttft`                        | `-t`  | `20.0`  | Time to first token (ms)    |
+| `--itl`                         |       | `5.0`   | Inter-token latency (ms)    |
+| `--embedding-base-latency`      |       | `10.0`  | Embedding base latency (ms) |
+| `--embedding-per-input-latency` |       | `2.0`   | Per-input latency (ms)      |
+| `--ranking-base-latency`        |       | `10.0`  | Ranking base latency (ms)   |
+| `--ranking-per-passage-latency` |       | `1.0`   | Per-passage latency (ms)    |
 
 ### Error Injection
 
-| Option | Default | Description |
-|--------|---------|-------------|
-| `--error-rate` | `0.0` | Error injection rate (0-100%) |
-| `--random-seed` | `None` | Seed for reproducible errors |
+| Option          | Default | Description                   |
+| --------------- | ------- | ----------------------------- |
+| `--error-rate`  | `0.0`   | Error injection rate (0-100%) |
+| `--random-seed` | `None`  | Seed for reproducible errors  |
 
 ### GPU Telemetry
 
-| Option | Default | Description |
-|--------|---------|-------------|
-| `--dcgm-gpu-name` | `h200` | GPU model (`rtx6000`, `a100`, `h100`, `h100-sxm`, `h200`, `b200`, `gb200`) |
-| `--dcgm-num-gpus` | `2` | Number of GPUs (1-8) |
-| `--dcgm-auto-load` | `true` | Auto-scale DCGM load based on token throughput |
-| `--dcgm-min-throughput` | `100` | Minimum baseline tokens/sec (auto-scales above) |
-| `--dcgm-window-sec` | `1.0` | Throughput sliding window (0.1-60 seconds) |
-| `--dcgm-hostname` | `localhost` | Hostname in metrics |
-| `--dcgm-seed` | `None` | Seed for deterministic metrics |
+| Option                  | Default     | Description                                                                |
+| ----------------------- | ----------- | -------------------------------------------------------------------------- |
+| `--dcgm-gpu-name`       | `h200`      | GPU model (`rtx6000`, `a100`, `h100`, `h100-sxm`, `h200`, `b200`, `gb200`) |
+| `--dcgm-num-gpus`       | `2`         | Number of GPUs (1-8)                                                       |
+| `--dcgm-auto-load`      | `true`      | Auto-scale DCGM load based on token throughput                             |
+| `--dcgm-min-throughput` | `100`       | Minimum baseline tokens/sec (auto-scales above)                            |
+| `--dcgm-window-sec`     | `1.0`       | Throughput sliding window (0.1-60 seconds)                                 |
+| `--dcgm-hostname`       | `localhost` | Hostname in metrics                                                        |
+| `--dcgm-seed`           | `None`      | Seed for deterministic metrics                                             |
 
 ### Tokenizer Options
 
-| Option | Default | Description |
-|--------|---------|-------------|
-| `--tokenizer` | `builtin` | Tokenizer for corpus (and for the recorder, when enabled). `builtin` = bundled tiktoken `o200k_base` (zero network access); pass any HuggingFace name or path to use an HF tokenizer. |
-| `--tokenizer-revision` | `main` | Tokenizer revision (branch, tag, or commit) |
-| `--tokenizer-trust-remote-code` | `false` | Trust remote code for custom tokenizers |
-| `--no-tokenizer` | `false` | Skip tokenizer, use character-based chunking (faster startup) |
+| Option                          | Default   | Description                                                                                                                                                                           |
+| ------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--tokenizer`                   | `builtin` | Tokenizer for corpus (and for the recorder, when enabled). `builtin` = bundled tiktoken `o200k_base` (zero network access); pass any HuggingFace name or path to use an HF tokenizer. |
+| `--tokenizer-revision`          | `main`    | Tokenizer revision (branch, tag, or commit)                                                                                                                                           |
+| `--tokenizer-trust-remote-code` | `false`   | Trust remote code for custom tokenizers                                                                                                                                               |
+| `--no-tokenizer`                | `false`   | Skip tokenizer, use character-based chunking (faster startup)                                                                                                                         |
 
 ### Request Recording Options
 
-| Option | Default | Description |
-|--------|---------|-------------|
-| `--record-requests` | `None` | Path to a JSONL file for per-request ISL + requested OSL capture. Presence of this flag enables recording mode, forces `--workers=1`, and requires a real tokenizer (incompatible with `--no-tokenizer`). |
+| Option              | Default | Description                                                                                                                                                                                               |
+| ------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--record-requests` | `None`  | Path to a JSONL file for per-request ISL + requested OSL capture. Presence of this flag enables recording mode, forces `--workers=1`, and requires a real tokenizer (incompatible with `--no-tokenizer`). |
 
 **Auto-Scaling GPU Metrics**
 
@@ -349,10 +349,10 @@ curl -X POST http://localhost:8000/v1/custom-multimodal \
 
 ### Health & Info
 
-| Endpoint | Description |
-|----------|-------------|
+| Endpoint      | Description              |
+| ------------- | ------------------------ |
 | `GET /health` | Health check with config |
-| `GET /` | Server info and version |
+| `GET /`       | Server info and version  |
 
 ### GPU Telemetry
 
@@ -368,15 +368,15 @@ DCGM metrics in Prometheus format:
 
 Multiple endpoints simulate different LLM backends:
 
-| Endpoint | Backend |
-|----------|---------|
-| `GET /metrics` | Mock server metrics |
-| `GET /vllm/metrics` | vLLM-compatible |
-| `GET /sglang/metrics` | SGLang-compatible |
-| `GET /trtllm/metrics` | TensorRT-LLM-compatible |
-| `GET /dynamo_frontend/metrics` | NVIDIA Dynamo frontend |
-| `GET /dynamo_component/prefill/metrics` | Dynamo prefill worker |
-| `GET /dynamo_component/decode/metrics` | Dynamo decode worker |
+| Endpoint                                | Backend                 |
+| --------------------------------------- | ----------------------- |
+| `GET /metrics`                          | Mock server metrics     |
+| `GET /vllm/metrics`                     | vLLM-compatible         |
+| `GET /sglang/metrics`                   | SGLang-compatible       |
+| `GET /trtllm/metrics`                   | TensorRT-LLM-compatible |
+| `GET /dynamo_frontend/metrics`          | NVIDIA Dynamo frontend  |
+| `GET /dynamo_component/prefill/metrics` | Dynamo prefill worker   |
+| `GET /dynamo_component/decode/metrics`  | Dynamo decode worker    |
 
 **Example metrics:**
 - Request latency histograms
@@ -406,11 +406,11 @@ Multiple endpoints simulate different LLM backends:
 - Output tokens generated by cycling through input tokens
 - Deterministic: identical inputs produce identical outputs
 
-| Scenario | Behavior | Finish Reason |
-|----------|----------|---------------|
-| No `max_tokens` | 0.8-1.2× prompt length (min 16) | `stop` |
-| `max_tokens` set | Up to limit, respects `min_tokens` | `length` or `stop` |
-| `ignore_eos=true` | Exactly `max_tokens` | `length` |
+| Scenario          | Behavior                           | Finish Reason      |
+| ----------------- | ---------------------------------- | ------------------ |
+| No `max_tokens`   | 0.8-1.2× prompt length (min 16)    | `stop`             |
+| `max_tokens` set  | Up to limit, respects `min_tokens` | `length` or `stop` |
+| `ignore_eos=true` | Exactly `max_tokens`               | `length`           |
 
 ### Reasoning Models
 
@@ -422,6 +422,8 @@ Models with `gpt-oss` or `qwen` in the name support reasoning:
 ### Error Injection
 
 When `--error-rate` is set, requests randomly fail with HTTP 500. Use `--random-seed` for reproducible error sequences.
+
+When `--rate-limit-rate` is set, requests randomly fail with HTTP 429 (Too Many Requests) and a `Retry-After: 0` header. This is useful for exercising client-side retry logic (`aiperf --max-retries`).
 
 ## Saturation modeling (design B)
 
@@ -451,11 +453,11 @@ aiperf-mock-server \
 
 ### Knob recipes
 
-| Goal | Settings |
-|---|---|
-| Knee at concurrency=32, fast iteration | `--scheduler-max-batch-size 32 --scheduler-step-ms 5` |
+| Goal                                     | Settings                                                                         |
+| ---------------------------------------- | -------------------------------------------------------------------------------- |
+| Knee at concurrency=32, fast iteration   | `--scheduler-max-batch-size 32 --scheduler-step-ms 5`                            |
 | Prefill-bound regime (TTFT cliffs first) | `--scheduler-max-prefill-chunks-per-step 1 --scheduler-prefill-chunk-tokens 256` |
-| Sharp Pareto front (TTFT vs throughput) | combine prefill-bound + small `max-batch-size` |
+| Sharp Pareto front (TTFT vs throughput)  | combine prefill-bound + small `max-batch-size`                                   |
 
 ### Composition with other knobs
 
@@ -561,16 +563,16 @@ flowchart LR
  "stream": true, "tokenization_mode": "chat_template"}
 ```
 
-| Field | Meaning |
-|---|---|
-| `isl` | Real tokenized length of the assembled prompt (always populated). |
-| `requested_osl` | Resolved OSL cap: `max_completion_tokens or max_tokens` for chat, `max_tokens` for completions, `parameters.max_new_tokens` for TGI. `null` for embeddings/ranking/image retrieval. |
-| `max_tokens` / `max_completion_tokens` | The raw fields the client sent — useful to see which API name-space they used. TGI's `max_new_tokens` is recorded under `max_tokens` so the schema stays uniform. |
-| `min_tokens` | Floor on generated tokens (vllm/SGLang). |
-| `ignore_eos` | If `true`, server generates exactly `max_tokens`. |
-| `reasoning_effort` | `low`/`medium`/`high` for reasoning models — adds a reasoning budget on top of the main output. |
-| `stream` | Whether the request asked for streaming. |
-| `tokenization_mode` | How ISL was counted: `prompt_token_ids`, `chat_template`, `chat_template_string`, `chat_template_fallback`, `tokenizer_call`, `encode_without_special_tokens`, or `plain_text_encode` for the low-level recorder API. |
+| Field                                  | Meaning                                                                                                                                                                                                               |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `isl`                                  | Real tokenized length of the assembled prompt (always populated).                                                                                                                                                     |
+| `requested_osl`                        | Resolved OSL cap: `max_completion_tokens or max_tokens` for chat, `max_tokens` for completions, `parameters.max_new_tokens` for TGI. `null` for embeddings/ranking/image retrieval.                                   |
+| `max_tokens` / `max_completion_tokens` | The raw fields the client sent — useful to see which API name-space they used. TGI's `max_new_tokens` is recorded under `max_tokens` so the schema stays uniform.                                                     |
+| `min_tokens`                           | Floor on generated tokens (vllm/SGLang).                                                                                                                                                                              |
+| `ignore_eos`                           | If `true`, server generates exactly `max_tokens`.                                                                                                                                                                     |
+| `reasoning_effort`                     | `low`/`medium`/`high` for reasoning models — adds a reasoning budget on top of the main output.                                                                                                                       |
+| `stream`                               | Whether the request asked for streaming.                                                                                                                                                                              |
+| `tokenization_mode`                    | How ISL was counted: `prompt_token_ids`, `chat_template`, `chat_template_string`, `chat_template_fallback`, `tokenizer_call`, `encode_without_special_tokens`, or `plain_text_encode` for the low-level recorder API. |
 
 > **Note on `chat_template_fallback` ISL drift.** When the tokenizer has no chat template (e.g. `builtin` tiktoken) the recorder renders messages as literal ChatML — `<|im_start|>role\n...<|im_end|>` — and tokenizes that string without special-token handling. Each role marker becomes ~5 raw tokens instead of the single token a real chat template would produce, so a `chat_template_fallback` ISL is inflated by roughly *5 × (2N + 1)* tokens for an N-message conversation. The `tokenization_mode` field on every JSONL row tells you which path was used; compare rows with the same mode when validating `--isl-mean` against ground truth.
 

@@ -108,6 +108,22 @@ class EndpointInfo(AIPerfBaseModel):
         gt=0,
         description="The timeout in seconds for each request to the endpoint.",
     )
+    max_retries: int = Field(
+        default=EndpointDefaults.MAX_RETRIES,
+        ge=0,
+        description="Maximum number of retries for requests rejected with HTTP 429 (Too Many Requests). "
+        "0 disables retries.",
+    )
+    retry_delay: float = Field(
+        default=EndpointDefaults.RETRY_DELAY,
+        ge=0.0,
+        description="Base delay in seconds before retrying an HTTP 429 response (exponential backoff).",
+    )
+    retry_max_delay: float = Field(
+        default=EndpointDefaults.RETRY_MAX_DELAY,
+        ge=0.0,
+        description="Maximum delay in seconds between HTTP 429 retries (caps the exponential backoff).",
+    )
     extra: list[tuple[str, Any]] = Field(
         default=[],
         description="Additional inputs to include with every request. "
@@ -204,6 +220,9 @@ class ModelEndpointInfo(AIPerfBaseModel):
                 headers=list((getattr(ep, "headers", {}) or {}).items()),
                 extra=list((getattr(ep, "extra", {}) or {}).items()),
                 timeout=ep.timeout,
+                max_retries=ep.max_retries,
+                retry_delay=ep.retry_delay,
+                retry_max_delay=ep.retry_max_delay,
                 api_key=ep.api_key,
                 use_legacy_max_tokens=ep.use_legacy_max_tokens,
                 use_server_token_count=ep.use_server_token_count,

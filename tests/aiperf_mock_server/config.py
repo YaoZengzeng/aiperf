@@ -384,6 +384,17 @@ class MockServerConfig(BaseSettings):
         Parameter(name="--error-rate"),
     ] = 0.0
 
+    rate_limit_rate: Annotated[
+        float,
+        Field(
+            description="HTTP 429 (Too Many Requests) injection rate 0-100. "
+            "Useful for exercising client-side retry logic.",
+            ge=0.0,
+            le=100.0,
+        ),
+        Parameter(name="--rate-limit-rate"),
+    ] = 0.0
+
     random_seed: Annotated[
         int | None,
         Field(description="Random seed for reproducible errors"),

@@ -757,6 +757,11 @@ class MetricFlags(Flag):
     PRODUCES_VIDEO_ONLY = 1 << 16
     """Metrics that are only applicable when profiling an endpoint that produces video output."""
 
+    RETRY_ONLY = 1 << 17
+    """Metrics that are only applicable when request retries are enabled (``--max-retries`` > 0).
+    Keeps retry diagnostics (e.g. the retry count) out of the default output for runs that
+    do not opt into retries."""
+
     def has_flags(self, flags: "MetricFlags") -> bool:
         """Return True if the metric has ALL of the given flag(s) (regardless of other flags)."""
         # Bitwise AND will return the input flags only if all of the given flags are present.

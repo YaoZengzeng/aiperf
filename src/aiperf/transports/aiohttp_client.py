@@ -27,6 +27,26 @@ if TYPE_CHECKING:
     from aiperf.transports.base_transports import FirstTokenCallback
 
 
+HTTP_TOO_MANY_REQUESTS = 429
+
+
+def _parse_retry_after(value: str | None) -> float | None:
+    """Parse an HTTP ``Retry-After`` header into seconds.
+
+    Supports the delta-seconds form (e.g. ``"5"``). The HTTP-date form is not
+    parsed (retrying at an absolute wall-clock time is not useful for a
+    benchmark); such values return ``None`` so the caller falls back to its
+    exponential backoff. Negative or non-numeric values also return ``None``.
+    """
+    if not value:
+        return None
+    try:
+        seconds = float(value.strip())
+    except ValueError:
+        return None
+    return seconds if seconds >= 0 else None
+
+
 def _expected_request_body_size(data: Any) -> int | None:
     """Return the byte length of an HTTP request body, or None if unknown.
 
@@ -59,6 +79,9 @@ class AioHttpClient(AIPerfLoggerMixin):
         timeout: float | None = None,
         tcp_kwargs: dict[str, Any] | None = None,
         collect_trace_chunks: bool = False,
+        max_retries: int = 0,
+        retry_delay: float = 1.0,
+        retry_max_delay: float = 60.0,
         **kwargs,
     ) -> None:
         """Initialize the AioHttpClient."""
@@ -66,6 +89,9 @@ class AioHttpClient(AIPerfLoggerMixin):
         self.tcp_connector = create_tcp_connector(**tcp_kwargs or {})
         self.timeout = aiohttp.ClientTimeout(total=timeout)
         self.collect_trace_chunks = collect_trace_chunks
+        self.max_retries = max_retries
+        self.retry_delay = retry_delay
+        self.retry_max_delay = retry_max_delay
 
     async def close(self) -> None:
         """Close the client."""
@@ -164,10 +190,18 @@ class AioHttpClient(AIPerfLoggerMixin):
                     # return accepted/created responses without being rejected.
                     if response.status < 200 or response.status >= 300:
                         error_text = await response.text()
+                        details = None
+                        if response.status == HTTP_TOO_MANY_REQUESTS:
+                            retry_after = _parse_retry_after(
+                                response.headers.get("Retry-After")
+                            )
+                            if retry_after is not None:
+                                details = {"retry_after_s": retry_after}
                         record.error = ErrorDetails(
                             code=response.status,
                             type=response.reason,
                             message=error_text,
+                            details=details,
                         )
                         return record
 
@@ -316,6 +350,14 @@ class AioHttpClient(AIPerfLoggerMixin):
     ) -> RequestRecord:
         """Send a POST request to the specified URL.
 
+        When ``max_retries`` is positive, requests rejected with HTTP 429 (Too
+        Many Requests) are retried with exponential backoff (honoring the
+        server's ``Retry-After`` header when present). Each attempt is an
+        independent request with its own timing, so the returned record's
+        latency / TTFT reflect the final, successful attempt only — a request
+        that is throttled then succeeds contributes normal statistics. The
+        number of retries performed is recorded on ``record.retry_count``.
+
         Args:
             url: Target URL
             payload: Request body as bytes or FormData for multipart
@@ -330,6 +372,71 @@ class AioHttpClient(AIPerfLoggerMixin):
         Returns:
             RequestRecord with response data, timing, and any errors
         """
+        retries = 0
+        while True:
+            record = await self._post_request_once(
+                url,
+                payload,
+                headers,
+                cancel_after_ns=cancel_after_ns,
+                first_token_callback=first_token_callback,
+                connector=connector,
+                connector_owner=connector_owner,
+                **kwargs,
+            )
+            if not self._should_retry(record, retries):
+                record.retry_count = retries
+                return record
+
+            retries += 1
+            delay = self._retry_delay_seconds(record, retries)
+            self.debug(
+                f"Retrying {url} after HTTP {HTTP_TOO_MANY_REQUESTS} "
+                f"(attempt {retries}/{self.max_retries}) in {delay:.3f}s"
+            )
+            if delay > 0:
+                await asyncio.sleep(delay)
+
+    def _should_retry(self, record: RequestRecord, retries: int) -> bool:
+        """Return True if a 429 response should be retried again.
+
+        Cancelled requests are never retried — a cancellation reflects the
+        configured client-side timeout, not server throttling.
+        """
+        return (
+            self.max_retries > 0
+            and retries < self.max_retries
+            and record.status == HTTP_TOO_MANY_REQUESTS
+            and record.cancellation_perf_ns is None
+        )
+
+    def _retry_delay_seconds(self, record: RequestRecord, attempt: int) -> float:
+        """Compute the backoff delay (seconds) before retry number ``attempt`` (1-based).
+
+        Honors the server's ``Retry-After`` header (captured on the 429
+        ``ErrorDetails``) when present; otherwise falls back to exponential
+        backoff from ``retry_delay``. Both are capped at ``retry_max_delay``.
+        """
+        if record.error and record.error.details:
+            retry_after = record.error.details.get("retry_after_s")
+            if isinstance(retry_after, int | float) and retry_after >= 0:
+                return min(float(retry_after), self.retry_max_delay)
+        delay = self.retry_delay * (2 ** (attempt - 1))
+        return min(delay, self.retry_max_delay)
+
+    async def _post_request_once(
+        self,
+        url: str,
+        payload: bytes | aiohttp.FormData,
+        headers: dict[str, str],
+        *,
+        cancel_after_ns: int | None = None,
+        first_token_callback: "FirstTokenCallback | None" = None,
+        connector: aiohttp.TCPConnector | None = None,
+        connector_owner: bool = False,
+        **kwargs: Any,
+    ) -> RequestRecord:
+        """Send a single POST attempt (no retry handling)."""
         if cancel_after_ns is None:
             return await self._request(
                 "POST",

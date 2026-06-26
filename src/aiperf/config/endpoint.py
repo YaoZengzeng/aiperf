@@ -64,6 +64,13 @@ class EndpointDefaults:
     WAIT_FOR_MODEL_TIMEOUT = 0.0
     WAIT_FOR_MODEL_INTERVAL = 5.0
     WAIT_FOR_MODEL_MODE = "inference"
+    # HTTP 429 (Too Many Requests) retry behavior. MAX_RETRIES 0 disables
+    # retries (the default), preserving the original "record 429 as failure"
+    # semantics. RETRY_DELAY is the exponential-backoff base in seconds and
+    # RETRY_MAX_DELAY caps the per-attempt wait.
+    MAX_RETRIES = 0
+    RETRY_DELAY = 1.0
+    RETRY_MAX_DELAY = 60.0
 
 
 class TemplateConfig(BaseConfig):
@@ -187,6 +194,43 @@ class EndpointConfig(BaseConfig):
             description="Request timeout in seconds (0 = no timeout). "
             "Requests exceeding this duration are marked as failed. "
             "Should exceed expected max response time.",
+        ),
+    ]
+
+    max_retries: Annotated[
+        int,
+        Field(
+            ge=0,
+            default=EndpointDefaults.MAX_RETRIES,
+            description="Maximum number of times to retry a request that the server "
+            "rejected with HTTP 429 (Too Many Requests). 0 (default) disables retries "
+            "and records the 429 as a failure. When a retry ultimately succeeds, the "
+            "request contributes normal latency, TTFT, and throughput statistics "
+            "(timed from the final, successful attempt); only requests that exhaust all "
+            "retries are counted as errors.",
+        ),
+    ]
+
+    retry_delay: Annotated[
+        float,
+        Field(
+            ge=0.0,
+            default=EndpointDefaults.RETRY_DELAY,
+            description="Base delay in seconds before retrying a request rejected with "
+            "HTTP 429. Uses exponential backoff (retry_delay * 2^(attempt-1)) capped at "
+            "retry_max_delay, and honors the server's Retry-After header when present. "
+            "Only consulted when max_retries is positive.",
+        ),
+    ]
+
+    retry_max_delay: Annotated[
+        float,
+        Field(
+            ge=0.0,
+            default=EndpointDefaults.RETRY_MAX_DELAY,
+            description="Maximum delay in seconds between HTTP 429 retries. Caps the "
+            "exponential backoff computed from retry_delay. Only consulted when "
+            "max_retries is positive.",
         ),
     ]
 

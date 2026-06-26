@@ -59,6 +59,15 @@ def with_error_injection(func: Callable[..., Any]) -> Callable[..., Any]:
     @wraps(func)
     async def wrapper(*args: Any, **kwargs: Any):
         if (
+            server_config.rate_limit_rate > 0
+            and random.random() * 100 < server_config.rate_limit_rate
+        ):
+            raise HTTPException(
+                status_code=429,
+                detail="Too Many Requests",
+                headers={"Retry-After": "0"},
+            )
+        if (
             server_config.error_rate > 0
             and random.random() * 100 < server_config.error_rate
         ):

@@ -145,6 +145,9 @@ class AioHttpTransport(BaseTransport):
             timeout=self.model_endpoint.endpoint.timeout,
             tcp_kwargs=self.tcp_kwargs,
             collect_trace_chunks=self.model_endpoint.endpoint.collect_trace_chunks,
+            max_retries=self.model_endpoint.endpoint.max_retries,
+            retry_delay=self.model_endpoint.endpoint.retry_delay,
+            retry_max_delay=self.model_endpoint.endpoint.retry_max_delay,
         )
         if (
             self.model_endpoint.endpoint.connection_reuse_strategy

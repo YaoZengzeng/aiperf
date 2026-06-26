@@ -700,6 +700,15 @@ class RequestRecord(AIPerfBaseModel):
         default=None,
         description="The HTTP status code of the response.",
     )
+    retry_count: int = Field(
+        default=0,
+        ge=0,
+        description="Number of times this request was retried after the server responded "
+        "with HTTP 429 (Too Many Requests). 0 means the request was accepted on the first "
+        "attempt. The timing fields (start_perf_ns, end_perf_ns, recv_start_perf_ns) reflect "
+        "the final attempt only, so a throttled-then-successful request reports normal latency "
+        "and TTFT.",
+    )
     # TODO: Maybe we could improve this with subclassing the responses to allow for more specific types.
     #       This would allow us to remove the SerializeAsAny and use a more specific type. Look at how we handle
     #       the CommandMessage and CommandResponse classes for an example.

@@ -6026,6 +6026,81 @@
           ],
           "x-jinja2-supported": true
         },
+        "maxRetries": {
+          "default": 0,
+          "description": "Maximum number of times to retry a request that the server rejected with HTTP 429 (Too Many Requests). 0 (default) disables retries and records the 429 as a failure. When a retry ultimately succeeds, the request contributes normal latency, TTFT, and throughput statistics (timed from the final, successful attempt); only requests that exhaust all retries are counted as errors.",
+          "title": "Maxretries",
+          "oneOf": [
+            {
+              "default": 0,
+              "description": "Maximum number of times to retry a request that the server rejected with HTTP 429 (Too Many Requests). 0 (default) disables retries and records the 429 as a failure. When a retry ultimately succeeds, the request contributes normal latency, TTFT, and throughput statistics (timed from the final, successful attempt); only requests that exhaust all retries are counted as errors.",
+              "minimum": 0,
+              "title": "Maxretries",
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": ".*\\{\\{.*\\}\\}.*",
+              "description": "Jinja2 template (e.g., '{{ variable }}')."
+            },
+            {
+              "type": "string",
+              "pattern": ".*\\$\\{[A-Za-z_][A-Za-z0-9_]*(?::[^}]*)?\\}.*",
+              "description": "Environment variable (e.g., '${VAR}' or '${VAR:default}')."
+            }
+          ],
+          "x-jinja2-supported": true
+        },
+        "retryDelay": {
+          "default": 1.0,
+          "description": "Base delay in seconds before retrying a request rejected with HTTP 429. Uses exponential backoff (retry_delay * 2^(attempt-1)) capped at retry_max_delay, and honors the server's Retry-After header when present. Only consulted when max_retries is positive.",
+          "title": "Retrydelay",
+          "oneOf": [
+            {
+              "default": 1.0,
+              "description": "Base delay in seconds before retrying a request rejected with HTTP 429. Uses exponential backoff (retry_delay * 2^(attempt-1)) capped at retry_max_delay, and honors the server's Retry-After header when present. Only consulted when max_retries is positive.",
+              "minimum": 0.0,
+              "title": "Retrydelay",
+              "type": "number"
+            },
+            {
+              "type": "string",
+              "pattern": ".*\\{\\{.*\\}\\}.*",
+              "description": "Jinja2 template (e.g., '{{ variable }}')."
+            },
+            {
+              "type": "string",
+              "pattern": ".*\\$\\{[A-Za-z_][A-Za-z0-9_]*(?::[^}]*)?\\}.*",
+              "description": "Environment variable (e.g., '${VAR}' or '${VAR:default}')."
+            }
+          ],
+          "x-jinja2-supported": true
+        },
+        "retryMaxDelay": {
+          "default": 60.0,
+          "description": "Maximum delay in seconds between HTTP 429 retries. Caps the exponential backoff computed from retry_delay. Only consulted when max_retries is positive.",
+          "title": "Retrymaxdelay",
+          "oneOf": [
+            {
+              "default": 60.0,
+              "description": "Maximum delay in seconds between HTTP 429 retries. Caps the exponential backoff computed from retry_delay. Only consulted when max_retries is positive.",
+              "minimum": 0.0,
+              "title": "Retrymaxdelay",
+              "type": "number"
+            },
+            {
+              "type": "string",
+              "pattern": ".*\\{\\{.*\\}\\}.*",
+              "description": "Jinja2 template (e.g., '{{ variable }}')."
+            },
+            {
+              "type": "string",
+              "pattern": ".*\\$\\{[A-Za-z_][A-Za-z0-9_]*(?::[^}]*)?\\}.*",
+              "description": "Environment variable (e.g., '${VAR}' or '${VAR:default}')."
+            }
+          ],
+          "x-jinja2-supported": true
+        },
         "streaming": {
           "default": false,
           "description": "Enable streaming (Server-Sent Events) responses. Required for accurate TTFT (time to first token) measurement. Server must support streaming for this to work.",
