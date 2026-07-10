@@ -176,6 +176,42 @@ class MetricRecordMetadata(AIPerfBaseModel):
     )
 
 
+class RetryStats(AIPerfBaseModel):
+    """Aggregated HTTP 429 retry statistics for a profile run.
+
+    Summarizes how often requests had to be retried before succeeding. Only
+    populated when retries are enabled (``--max-retries`` > 0). Requests that
+    succeeded on the first attempt contribute a 0 and are excluded from the
+    histogram (which only covers requests that were retried at least once).
+    """
+
+    total_retries: int = Field(
+        default=0,
+        ge=0,
+        description="The total number of retries performed across all successful requests.",
+    )
+    total_requests: int = Field(
+        default=0,
+        ge=0,
+        description="The total number of successful requests considered (retried or not).",
+    )
+    retried_requests: int = Field(
+        default=0,
+        ge=0,
+        description="The number of successful requests that were retried at least once.",
+    )
+    max_retries: int = Field(
+        default=0,
+        ge=0,
+        description="The maximum number of retries performed for any single request.",
+    )
+    histogram: dict[int, int] = Field(
+        default_factory=dict,
+        description="Mapping of retry count -> number of requests that were retried "
+        "exactly that many times. Only includes counts >= 1.",
+    )
+
+
 class ProfileResults(AIPerfBaseModel):
     """The results of a profile run."""
 
@@ -223,6 +259,11 @@ class ProfileResults(AIPerfBaseModel):
         "None for non-DAG runs; a populated snapshot for DAG-shaped "
         "runs. Forwarded to profile_export_aiperf.json under the "
         "``branch_stats`` key when present.",
+    )
+    retry_stats: RetryStats | None = Field(
+        default=None,
+        description="Aggregated HTTP 429 retry statistics. None when retries are "
+        "disabled (``--max-retries`` <= 0) or no requests were retried.",
     )
 
     def get(self, tag: MetricTagT) -> MetricResult | None:

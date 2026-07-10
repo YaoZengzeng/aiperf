@@ -145,12 +145,43 @@ aiperf profile \
 ┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━╇━━━┩
 │          Request Latency (ms) │ 2,712.85 │ 2,126.36 │ 3,461.53 │...│  # 含重试成功的请求
 │      Request Count (requests) │    50.00 │      N/A │      N/A │...│
-│           Retry Count (count) │    53.00 │      N/A │      N/A │...│  # 新增:重试总次数
+│           Retry Count (count) │    53.00 │      N/A │      N/A │...│  # 重试总次数
 └───────────────────────────────┴──────────┴──────────┴──────────┴───┘
+```
+
+紧接着会**单独列出两张重试统计表**：一张 **Retry Summary**（重试汇总）和一张
+**Retry Distribution**（重试分布）：
+
+```
+             NVIDIA AIPerf | Retry Summary
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━┓
+┃                            Metric ┃            Value ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━┩
+│                     Total Retries │               44 │  # 总共重试了多少次
+│                  Requests Retried │ 21 of 49 (42.9%) │  # 多少个请求被重试过(占比)
+│      Max Retries (single request) │                5 │  # 单个请求最多重试几次
+│ Avg Retries (per retried request) │             2.10 │  # 被重试请求的平均重试次数
+└───────────────────────────────────┴──────────────────┘
+ NVIDIA AIPerf | Retry Distribution
+┏━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━━━━┓
+┃ Retries ┃ Requests ┃ % of Retried ┃
+┡━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━━━━┩
+│       1 │        9 │        42.9% │  # 重试 1 次的请求有 9 个
+│       2 │        5 │        23.8% │  # 重试 2 次的请求有 5 个
+│       3 │        4 │        19.0% │
+│       4 │        2 │         9.5% │
+│       5 │        1 │         4.8% │  # 重试 5 次(用满)的请求有 1 个
+└─────────┴──────────┴──────────────┘
 ```
 
 > 说明：
 > - **Retry Count** 仅在 `--max-retries > 0` 时显示。
+> - **Retry Summary / Retry Distribution** 两张表仅在 `--max-retries > 0` 且
+>   至少有一个请求被重试过时才显示。
+> - **Retry Distribution** 只统计实际被重试（重试次数 ≥ 1）的请求；首次即成功的
+>   请求不计入分布。
+> - 同样的统计也会写入 `profile_export_aiperf.json` 的 `retry_stats` 字段，
+>   方便脚本读取（含 `total_retries`、`retried_requests`、`max_retries`、`histogram`）。
 > - 重试次数用尽仍是 429 的请求，记为失败，计入 **Error Request Count**，不计入 Retry Count。
 
 ---

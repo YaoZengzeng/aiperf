@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import time
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
@@ -49,6 +49,7 @@ from aiperf.common.models import (
     ProcessServerMetricsResult,
     ProcessTelemetryResult,
     ProfileResults,
+    RetryStats,
     ServerMetricsRecord,
     TelemetryRecord,
     WorkerProcessingStats,
@@ -71,6 +72,7 @@ from aiperf.metrics.cache_reporting_hint import (
     CACHE_REPORTING_HINT,
     usage_without_cache_in_record,
 )
+from aiperf.metrics.types.retry_count_metric import RetryCountMetric
 from aiperf.plugin import plugins
 from aiperf.plugin.enums import PluginType, ResultsProcessorType, UIType
 from aiperf.post_processors.protocols import (
@@ -87,6 +89,9 @@ from aiperf.server_metrics.protocols import (
 
 if TYPE_CHECKING:
     from aiperf.config.resolution.plan import BenchmarkRun
+
+
+RETRY_COUNT_TAG = RetryCountMetric.tag
 
 
 @dataclass
@@ -143,6 +148,11 @@ class RecordsManager(PullClientMixin, BaseComponentService):
 
         self._records_tracker = RecordsTracker()
         self._error_tracker = ErrorTracker()
+
+        # Distribution of HTTP 429 retry counts across successful profiling
+        # requests (retry_count -> number of requests). Populated only when
+        # retries are enabled; consumed to build ``ProfileResults.retry_stats``.
+        self._retry_count_histogram: Counter[int] = Counter()
 
         self._previous_realtime_records: int | None = None
 
@@ -245,6 +255,12 @@ class RecordsManager(PullClientMixin, BaseComponentService):
             self._error_tracker.increment_error_count_for_phase(
                 record_data.metadata.benchmark_phase, record_data.error
             )
+        elif self.run.cfg.endpoint.max_retries > 0:
+            # Track the retry distribution for successful requests. The
+            # per-record retry_count is only present when retries are enabled.
+            retry_count = record_data.metrics.get(RETRY_COUNT_TAG)
+            if retry_count is not None:
+                self._retry_count_histogram[int(retry_count)] += 1
 
         phase = record_data.metadata.benchmark_phase
         if (
@@ -793,6 +809,35 @@ class RecordsManager(PullClientMixin, BaseComponentService):
         )
         records_results.extend(efficiency_metrics)
 
+    def _build_retry_stats(self, phase: CreditPhase) -> RetryStats | None:
+        """Build aggregated retry statistics from the accumulated histogram.
+
+        Returns None when retries are disabled or no requests were retried, so
+        the dedicated retry table is only shown when there is something to show.
+        Only the PROFILING phase is tracked (warmup records are filtered out in
+        ``_on_metric_records``).
+        """
+        if self.run.cfg.endpoint.max_retries <= 0 or phase != CreditPhase.PROFILING:
+            return None
+
+        histogram = self._retry_count_histogram
+        total_requests = sum(histogram.values())
+        if total_requests == 0:
+            return None
+
+        retried = {count: n for count, n in histogram.items() if count >= 1}
+        total_retries = sum(count * n for count, n in retried.items())
+        if total_retries == 0:
+            return None
+
+        return RetryStats(
+            total_retries=total_retries,
+            total_requests=total_requests,
+            retried_requests=sum(retried.values()),
+            max_retries=max(retried),
+            histogram=dict(sorted(retried.items())),
+        )
+
     async def _process_results(
         self, phase: CreditPhase, cancelled: bool
     ) -> ProcessRecordsResult:
@@ -867,6 +912,7 @@ class RecordsManager(PullClientMixin, BaseComponentService):
                 branch_stats=self._latest_branch_stats
                 if phase == CreditPhase.PROFILING
                 else None,
+                retry_stats=self._build_retry_stats(phase),
             ),
             errors=error_results,
         )

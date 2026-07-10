@@ -93,6 +93,12 @@ class MetricsJsonExporter(MetricsBaseExporter):
         if branch_stats is not None:
             export_data.branch_stats = branch_stats
 
+        # Splice HTTP 429 retry statistics when retries were enabled and at
+        # least one request was retried. Omitted otherwise.
+        retry_stats = getattr(self._results, "retry_stats", None)
+        if retry_stats is not None:
+            export_data.retry_stats = retry_stats
+
         self.trace_or_debug(
             lambda: f"Exporting data to JSON file: {export_data}",
             lambda: f"Exporting data to JSON file: {self._file_path}",

@@ -1196,6 +1196,13 @@ console_exporter:
       Console exporter for primary benchmark metrics. Displays formatted metric
       tables to stdout for user-facing results. Always loaded.
 
+  retry_stats:
+    class: aiperf.exporters.console_retry_stats_exporter:ConsoleRetryStatsExporter
+    description: |
+      Console exporter for HTTP 429 retry statistics. Displays a dedicated
+      summary and distribution table of retries per request. Self-disables when
+      retries are off (--max-retries 0) or no request was retried.
+
   telemetry:
     class: aiperf.exporters.gpu_telemetry_console_exporter:GPUTelemetryConsoleExporter
     description: |

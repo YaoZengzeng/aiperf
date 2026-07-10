@@ -27,7 +27,8 @@ if TYPE_CHECKING:
     from aiperf.transports.base_transports import FirstTokenCallback
 
 
-HTTP_TOO_MANY_REQUESTS = 429
+# NOTE: Retry trigger repurposed to HTTP 504 (Gateway Timeout) instead of 429.
+HTTP_TOO_MANY_REQUESTS = 504
 
 
 def _parse_retry_after(value: str | None) -> float | None:
